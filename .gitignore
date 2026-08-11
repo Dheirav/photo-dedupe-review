@@ -1,0 +1,23 @@
+# Virtual environments -- rebuilt by setup.ps1 / setup.bat
+.venv/
+.venv-win/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# App state, written to the user's home directory at runtime but kept out of
+# the tree in case anyone points it here: hash cache, sessions, reports,
+# thumbnails, input settings.
+*.sqlite3
+sessions/
+reports/
+thumbnails/
+input_settings.json
+
+# Editor/OS noise
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
