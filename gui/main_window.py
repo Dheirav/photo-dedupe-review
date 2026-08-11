@@ -62,7 +62,21 @@ SORTS = [
     ("Most space wasted", "waste"),
     ("Most files", "count"),
     ("Lowest confidence first", "confidence"),
+    ("Highest confidence first", "confidence_desc"),
     ("Folder path", "path"),
+]
+
+# (label, lower, upper) -- confidence bands.  Lower bound inclusive; upper bound
+# exclusive unless it is 1.0, so a band never claims a group the band above it
+# also shows.  Two ways to work a library: start at "certain" to clear the
+# obvious wins fast, or start at the bottom band, which is where a false
+# positive lives if there is one.
+CONFIDENCE_FILTERS = [
+    ("Any confidence", 0.0, 1.0),
+    ("Certain (1.00)", 1.0, 1.0),
+    ("High (0.90 and up)", 0.90, 1.0),
+    ("Medium (0.70 – 0.90)", 0.70, 0.90),
+    ("Low — check these (below 0.70)", 0.0, 0.70),
 ]
 
 # Same-folder groups are the easy ones; groups spanning folders usually need
@@ -177,6 +191,17 @@ class MainWindow(QMainWindow):
         )
         self.location_combo.currentIndexChanged.connect(self.apply_filters)
         layout.addWidget(self.location_combo)
+
+        self.confidence_combo = QComboBox()
+        for label, _, _ in CONFIDENCE_FILTERS:
+            self.confidence_combo.addItem(label)
+        self.confidence_combo.setToolTip(
+            "How sure the tool is that a group's files are the same picture. "
+            "Exact (SHA-256) matches are always 1.00; similar-image groups score "
+            "lower the further apart their hashes are."
+        )
+        self.confidence_combo.currentIndexChanged.connect(self.apply_filters)
+        layout.addWidget(self.confidence_combo)
 
         self.sort_combo = QComboBox()
         for label, _ in SORTS:
@@ -569,6 +594,14 @@ class MainWindow(QMainWindow):
         query = self.search_box.text().strip().lower()
         mode = self.undecided_only.currentIndex()
         location = LOCATION_FILTERS[self.location_combo.currentIndex()][1]
+        _, low, high = CONFIDENCE_FILTERS[self.confidence_combo.currentIndex()]
+
+        def in_confidence_band(group: DuplicateGroup) -> bool:
+            if group.confidence < low:
+                return False
+            # The top band has to include 1.00 itself, which every exact match
+            # scores; every other band stops short of the one above it.
+            return group.confidence <= high if high >= 1.0 else group.confidence < high
 
         def matches(group: DuplicateGroup) -> bool:
             if kind is not None and group.match_kind is not kind:
@@ -583,6 +616,8 @@ class MainWindow(QMainWindow):
                 return False
             if location == "spanning" and not self._spans_folders(group):
                 return False
+            if not in_confidence_band(group):
+                return False
             return True
 
         visible = [g for g in self.groups if matches(g)]
@@ -594,6 +629,8 @@ class MainWindow(QMainWindow):
             visible.sort(key=lambda g: -len(g))
         elif sort_key == "confidence":
             visible.sort(key=lambda g: g.confidence)
+        elif sort_key == "confidence_desc":
+            visible.sort(key=lambda g: -g.confidence)
         else:
             visible.sort(key=lambda g: str(g.files[0].path))
 
@@ -817,7 +854,12 @@ class MainWindow(QMainWindow):
     def _list_label(self, group: DuplicateGroup) -> str:
         size = sum(f.size for f in group.files)
         mark = "✓" if group.is_fully_decided else "•"
-        return f"{mark} Group {group.group_id} — {len(group)} files, {human_bytes(size)}"
+        # Confidence on the row, not just in the tooltip: sorting or filtering by
+        # it is hard to trust when the number it orders by is invisible.
+        return (
+            f"{mark} Group {group.group_id} — {len(group)} files, "
+            f"{human_bytes(size)} · {group.confidence:.2f}"
+        )
 
     def _refresh_position(self) -> None:
         if not self.visible_groups or self.current_index < 0:

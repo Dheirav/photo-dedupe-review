@@ -242,9 +242,15 @@ route to `send2trash`.
 - **Compare side by side** (`C`) opens every file in the group at full size
   with synchronised zoom and pan, for when the thumbnails are not enough.
 - **Jump to next undecided** (`U`) skips over anything already settled.
-- **Sort and filter**: order groups by wasted space, file count or confidence,
-  and separate groups whose files sit in one folder (usually quick calls) from
-  those spanning folders (usually need thought).
+- **Sort and filter**: order groups by wasted space, file count, or confidence
+  in either direction, and separate groups whose files sit in one folder
+  (usually quick calls) from those spanning folders (usually need thought).
+- **Filter by confidence band** — Certain (1.00), High (0.90 and up), Medium
+  (0.70–0.90), or Low (below 0.70). The bands partition cleanly, so "I have
+  been through all the low-confidence groups" means what it says. Two ways to
+  use it: start at Certain to clear the obvious wins fast, or start at Low,
+  which is where a false positive lives if there is one. Every row shows its
+  confidence, so sorting by it is legible without hovering.
 - **Progress readout**: which group you are on, how many are reviewed, and how
   much space is marked so far.
 - **Thumbnails load off the GUI thread** and are cached on disk, so navigating
