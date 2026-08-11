@@ -298,3 +298,7 @@ route to `send2trash`.
   `os.remove`.
 - Scanning is read-only; corrupted/unreadable files are recorded with an
   error and skipped, never crash the scan.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
