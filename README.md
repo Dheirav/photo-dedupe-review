@@ -305,6 +305,11 @@ route to `send2trash`.
 - Scanning is read-only; corrupted/unreadable files are recorded with an
   error and skipped, never crash the scan.
 
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md), which records why each change was made, not
+only what changed.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
