@@ -5,6 +5,18 @@ similar photos/videos, groups them for **manual** review, and only ever
 deletes a file (to the Recycle Bin/Trash) after you explicitly mark it and
 confirm. It never picks a file to keep or auto-deletes anything.
 
+## Screenshots
+
+Reviewing a scan: seven duplicate groups found across three folders, with the
+selected group's files listed full-size for a keep/delete decision.
+
+![Main review window](docs/screenshots/main-window.png)
+
+Side-by-side comparison, for the cases where the two files are similar but not
+identical. Zoom and pan stay synchronised across panes.
+
+![Side-by-side comparison](docs/screenshots/compare.png)
+
 ## Quick start
 
 ### Windows
